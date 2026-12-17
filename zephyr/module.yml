@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+
+name: components
+
+build:
+  cmake: .
+  kconfig: Kconfig
