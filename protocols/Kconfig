@@ -1,4 +1,4 @@
 # Copyright (c) 2026 Evlers
 # SPDX-License-Identifier: Apache-2.0
 
-# Protocol stack Kconfig options are added here as protocols are introduced.
+rsource "usb/Kconfig"
