@@ -27,6 +27,13 @@ Add the module to the build before `find_package(Zephyr)`, for example:
 list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-components")
 ```
 
+## Libraries
+
+Enable `CONFIG_MP4_DEMUX` to open a seekable MP4 source through
+`<zephyr/media/mp4.h>` and query AVC/AAC track configuration, sample positions
+and timestamps. The [MP4 demultiplexer](libs/mp4/README.md) uses a fixed 24 KiB
+workspace and reads index pages on demand.
+
 ## Tools
 
 `tools/` holds host-side scripts only. They are not built by Zephyr and are

@@ -27,6 +27,12 @@ zephyr-components/
 list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-components")
 ```
 
+## 媒体库
+
+启用 `CONFIG_MP4_DEMUX` 后，可通过 `<zephyr/media/mp4.h>` 打开支持随机读取
+的 MP4 数据源，获取 AVC 和 AAC 的轨道配置、样本位置及时间戳。
+[MP4 解封装库](libs/mp4/README.md) 使用 24 KiB 固定工作区，索引按需分页读取。
+
 ## 工具
 
 `tools/` 仅存放主机侧脚本，不参与 Zephyr 固件构建，也不进入 Kconfig。

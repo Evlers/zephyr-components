@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+config MP4_DEMUX
+	bool "MP4 demultiplexer with paged sample tables"
+	help
+	  Use minimp4 to parse classic MP4 tracks from a seekable source.
+	  Each caller provides a fixed workspace including the page cache.
