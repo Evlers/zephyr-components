@@ -3,6 +3,8 @@
 
 # USB host MSC (BOT/SCSI) class and disk bridge.
 
+menu "USB"
+
 config USBH_MSC_CLASS
 	bool "USB host mass storage (BOT/SCSI) class"
 	default y
@@ -38,3 +40,5 @@ module-str = usbh msc
 source "subsys/logging/Kconfig.template.log_config"
 
 endif # USBH_MSC_CLASS
+
+endmenu

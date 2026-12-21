@@ -1,5 +1,9 @@
 # Copyright (c) 2026 Evlers
 # SPDX-License-Identifier: Apache-2.0
 
+menu "Media"
+
 rsource "mp4/Kconfig"
 rsource "aac/Kconfig"
+
+endmenu
