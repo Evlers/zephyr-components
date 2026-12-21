@@ -150,6 +150,113 @@ static int record_table(struct session *s, struct index_track *t, uint32_t name,
 	return len - header == (uint64_t)table->count * stride ? 0 : -EBADMSG;
 }
 
+static int record_edit_list(struct session *s, struct index_track *t, uint64_t pos, uint64_t len)
+{
+	uint8_t buf[128];
+	uint64_t offset = pos;
+	uint64_t end = pos + len;
+	bool seen_elst = false;
+
+	while (offset + 8U <= end) {
+		uint8_t hdr[8];
+		int rc = mp4_cached_read(s, offset, hdr, sizeof(hdr));
+
+		if (rc) {
+			return rc;
+		}
+		uint32_t size32 = be32(hdr);
+		uint32_t name = be32(hdr + 4);
+		uint64_t box_size;
+		unsigned int header_size = 8U;
+
+		if (size32 == 1U) {
+			uint8_t large[8];
+
+			if (end - offset < 16U) {
+				return -EBADMSG;
+			}
+			rc = mp4_cached_read(s, offset + 8U, large, sizeof(large));
+			if (rc) {
+				return rc;
+			}
+			box_size = be64(large);
+			header_size = 16U;
+			if (box_size < 16U || box_size > end - offset) {
+				return -EBADMSG;
+			}
+		} else if (size32 == 0U) {
+			box_size = end - offset;
+		} else {
+			if (size32 < 8U || (uint64_t)size32 > end - offset) {
+				return -EBADMSG;
+			}
+			box_size = size32;
+		}
+		if (name != BOX_elst) {
+			offset += box_size;
+			continue;
+		}
+		if (seen_elst) {
+			return -ENOTSUP;
+		}
+		seen_elst = true;
+		uint64_t payload = box_size - header_size;
+
+		if (payload < 8U || payload > sizeof(buf)) {
+			return -ENOTSUP;
+		}
+		rc = mp4_cached_read(s, offset + header_size, buf, (size_t)payload);
+		if (rc) {
+			return rc;
+		}
+		uint8_t version = buf[0];
+		uint32_t count = be32(buf + 4);
+		unsigned int entry_size = version == 1 ? 20U : 12U;
+
+		if (version > 1 || count > (payload - 8U) / entry_size) {
+			return -EBADMSG;
+		}
+		uint64_t empty_ticks = 0;
+		bool found = false;
+		const uint8_t *p = buf + 8;
+
+		for (uint32_t i = 0; i < count; i++, p += entry_size) {
+			uint64_t segment;
+			int64_t media_time;
+
+			if (version == 1) {
+				segment = be64(p);
+				media_time = (int64_t)be64(p + 8);
+			} else {
+				segment = be32(p);
+				media_time = (int32_t)be32(p + 4);
+			}
+			uint16_t rate_int = be16(p + (version == 1 ? 16 : 8));
+			uint16_t rate_frac = be16(p + (version == 1 ? 18 : 10));
+
+			if (rate_int != 1U || rate_frac != 0U) {
+				return -ENOTSUP;
+			}
+			if (media_time == -1) {
+				if (found || segment > UINT64_MAX - empty_ticks) {
+					return -ENOTSUP;
+				}
+				empty_ticks += segment;
+				continue;
+			}
+			if (media_time < 0 || found) {
+				return -ENOTSUP;
+			}
+			found = true;
+			t->has_edit = true;
+			t->edit_start_movie = empty_ticks;
+			t->edit_media_time = media_time;
+			t->edit_duration_movie = segment;
+		}
+		offset += box_size;
+	}
+	return 0;
+}
 static int mp4d_box(void *token, unsigned int id, uint32_t *name, uint32_t flags, uint64_t pos,
 		    uint64_t len, unsigned int depth)
 {
@@ -181,6 +288,11 @@ static int mp4d_box(void *token, unsigned int id, uint32_t *name, uint32_t flags
 		/* Skip optional tags and album art, which can dwarf the codec headers. */
 		*name = 0;
 		break;
+	case BOX_edts:
+		if (id >= MP4_MAX_TRACKS || depth < 1) {
+			return -EBADMSG;
+		}
+		return record_edit_list(s, &s->tracks[id], pos, len);
 	case BOX_stsd:
 		if (id >= MP4_MAX_TRACKS || len < 4 || header_read(pos, buf, 4, s)) {
 			return -EBADMSG;
@@ -217,6 +329,12 @@ static int describe(struct session *s, MP4D_demux_t *d, unsigned int id)
 	info->samples = t->sizes.count;
 	info->timescale = raw->timescale;
 	info->duration = ((uint64_t)raw->duration_hi << 32) | raw->duration_lo;
+	info->movie_timescale = s->movie_timescale ? s->movie_timescale : info->timescale;
+	if (t->has_edit) {
+		info->edit_start = t->edit_start_movie;
+		info->edit_media_time = t->edit_media_time;
+		info->edit_duration = t->edit_duration_movie;
+	}
 	if (!info->timescale || !info->samples || !t->times.count || !t->mapping.count ||
 	    !t->chunks.count || t->chunks.count > info->samples ||
 	    t->mapping.count > t->chunks.count || t->sync.count > info->samples) {
@@ -269,6 +387,7 @@ int mp4_open(union mp4_workspace *work, mp4_read_at_t read_at, void *ctx, uint64
 	if (!MP4D_open(&d, header_read, s, size) || s->error || !s->media_count) {
 		return s->error ? s->error : -EBADMSG;
 	}
+	s->movie_timescale = d.timescale;
 	for (unsigned int i = 0; i < d.track_count; ++i) {
 		int rc = describe(s, &d, i);
 		if (rc) {

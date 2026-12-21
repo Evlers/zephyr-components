@@ -9,5 +9,6 @@ its own Kconfig and CMake entry.
 | --- | --- | --- | --- |
 | `mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/mp4.h>` | [Paged MP4 demultiplexer](mp4/README.md) |
 
-`mp4/` provides MP4 metadata, sample tables and seeking. Vendored code and
-its provenance are documented under each library's `vendor/` directory.
+`mp4/` provides MP4 metadata, sample tables, simple edit-list fields and
+seeking. Vendored code and its provenance are documented under each library's
+`vendor/` directory.

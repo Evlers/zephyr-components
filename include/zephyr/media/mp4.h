@@ -45,6 +45,17 @@ struct mp4_track {
 	const uint8_t *sps, *pps, *audio_config;
 	size_t sps_size, pps_size, audio_config_size;
 	uint8_t nal_length_bytes;
+	/* First non-empty edit list segment, if present.
+	 * movie_timescale is always set (it falls back to the track timescale).
+	 * edit_start is the accumulated empty-edit presentation delay in
+	 * movie_timescale ticks; edit_media_time is the starting media time in
+	 * track ticks; edit_duration is the segment duration in movie_timescale
+	 * ticks. The edit_* fields are zero when the track has no edit list.
+	 */
+	uint32_t movie_timescale;
+	uint64_t edit_start;
+	int64_t edit_media_time;
+	uint64_t edit_duration;
 };
 
 /** All timestamps use the raw media timescale, before movie edit lists. */

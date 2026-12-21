@@ -31,9 +31,9 @@ list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-components")
 ## Libraries
 
 Enable `CONFIG_MP4_DEMUX` to open a seekable MP4 source through
-`<zephyr/media/mp4.h>` and query AVC/AAC track configuration, sample positions
-and timestamps. The [MP4 demultiplexer](libs/media/mp4/README.md) uses a fixed 24 KiB
-workspace and reads index pages on demand.
+`<zephyr/media/mp4.h>` and query AVC/AAC track configuration, sample positions,
+timestamps and simple edit-list fields. The [MP4 demultiplexer](libs/media/mp4/README.md)
+uses a fixed 24 KiB workspace and reads index pages on demand.
 
 ## Tools
 

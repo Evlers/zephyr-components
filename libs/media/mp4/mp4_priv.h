@@ -43,6 +43,10 @@ struct index_track {
 	uint32_t sync_first, sync_end;
 	uint32_t fixed_size;
 	bool wide, signed_offsets;
+	bool has_edit;
+	uint64_t edit_start_movie;
+	int64_t edit_media_time;
+	uint64_t edit_duration_movie;
 };
 
 struct page {
@@ -65,6 +69,7 @@ struct session {
 	MP4D_track_t raw[MP4_MAX_TRACKS];
 	uint8_t configs[6144];
 	size_t used;
+	uint32_t movie_timescale;
 	int error;
 };
 
@@ -81,6 +86,18 @@ _Static_assert(_Alignof(struct session) <= _Alignof(union mp4_workspace), "MP4 a
 static inline uint32_t be32(const uint8_t *p)
 {
 	return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3];
+}
+
+/** @brief Read an unaligned big-endian 16-bit word. */
+static inline uint16_t be16(const uint8_t *p)
+{
+	return (uint16_t)((uint16_t)p[0] << 8 | p[1]);
+}
+
+/** @brief Read an unaligned big-endian 64-bit word. */
+static inline uint64_t be64(const uint8_t *p)
+{
+	return (uint64_t)be32(p) << 32 | be32(p + 4);
 }
 
 /**

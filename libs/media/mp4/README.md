@@ -1,5 +1,7 @@
 # Paged MP4 demultiplexer
 
+[简体中文](README.zh-CN.md) | English
+
 Enable `CONFIG_MP4_DEMUX=y` and include `<zephyr/media/mp4.h>`. The parser
 uses a private, patched copy of minimp4 in `vendor/minimp4/`; its provenance
 and local changes are documented there. The source must be seekable and remain
@@ -18,17 +20,24 @@ invalidates all previous pointers. The caller closes the underlying source.
    The audio sample entry can contain placeholder channel counts. Use the
    decoder configuration to initialize an audio decoder.
 3. Call `mp4_sample_get` in decode order. Read the indicated file range with
-   the source callback. DTS, PTS and duration use the track timescale. Media
-   time is not adjusted for movie edits or inter-track synchronization.
+   the source callback. DTS, PTS and duration use the track timescale. A
+   simple edit list is exposed on `struct mp4_track`: `movie_timescale`,
+   `edit_start` (accumulated empty-edit presentation delay in movie timescale
+   ticks), `edit_media_time` (start media time in track ticks) and
+   `edit_duration` (non-empty segment duration in movie timescale ticks).
+   Callers can use these to map raw PTS to a common movie presentation
+   timeline. Multiple non-empty edits, negative media times and non-unit
+   rates are rejected. Edit lists larger than 128 bytes (at most 10 version-0
+   or 6 version-1 entries) are rejected with `-ENOTSUP`.
 4. Use `mp4_seek_sync` for the preceding sync sample by DTS. Missing `stss`
    means every sample is a sync sample. Use `mp4_page_reads` to count fills.
 
 The adapter pages `stsz`, `stco/co64`, `stsc`, `stts`, `ctts` (including
-signed v1 offsets) and `stss`. It validates sample ranges against `mdat`
-when requested. A first distant seek can scan intervening run-length records.
-Later seeks can reuse sparse timing checkpoints. Sequential reads reuse the
-current chunk, timestamp run and sync interval. I/O errors propagate without
-advancing the sample cursor.
+signed v1 offsets), `stss` and simple `edts/elst` edit lists. It validates
+sample ranges against `mdat` when requested. A first distant seek can scan
+intervening run-length records. Later seeks can reuse sparse timing
+checkpoints. Sequential reads reuse the current chunk, timestamp run and sync
+interval. I/O errors propagate without advancing the sample cursor.
 
 Supported input is classic unencrypted MP4 with up to four tracks, eight
 media ranges and one sample description per track. AVC requires `avc1` with
