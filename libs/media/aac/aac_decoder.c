@@ -20,6 +20,10 @@ _Static_assert(sizeof(struct mpeg_aac_state) == sizeof(((struct aac_decoder *)0)
 	       "AAC state storage size mismatch");
 _Static_assert(sizeof(struct mpeg_aac_scratch) == sizeof(((struct aac_decoder *)0)->scratch),
 	       "AAC scratch storage size mismatch");
+_Static_assert(_Alignof(struct aac_decoder) >= _Alignof(struct mpeg_aac_state),
+	       "AAC decoder must align the persistent state");
+_Static_assert(_Alignof(struct aac_decoder) >= _Alignof(struct mpeg_aac_scratch),
+	       "AAC decoder must align the scratch space");
 _Static_assert(offsetof(struct aac_decoder, state) % 8U == 0U, "AAC state alignment");
 _Static_assert(offsetof(struct aac_decoder, scratch) % 8U == 0U, "AAC scratch alignment");
 
@@ -211,7 +215,11 @@ int aac_decoder_decode(struct aac_decoder *dec, const uint8_t *data, size_t size
 	struct mpeg_aac_frame_info info;
 	uint32_t decoded;
 
-	if (dec == NULL || data == NULL || pcm == NULL || samples == NULL ||
+	if (samples == NULL) {
+		return -EINVAL;
+	}
+	*samples = 0U;
+	if (dec == NULL || data == NULL || pcm == NULL ||
 	    size == 0U || size > UINT32_MAX) {
 		return -EINVAL;
 	}
@@ -221,11 +229,11 @@ int aac_decoder_decode(struct aac_decoder *dec, const uint8_t *data, size_t size
 	aac_state(dec, &state, &scratch);
 	decoded = mpeg_aac_decode_raw_pcm24(state, scratch, data, (uint32_t)size, dec->sr_index,
 					    dec->pcm24, &info);
-	if (decoded != AAC_DECODER_FRAME_SAMPLES || info.status != MPEG_AAC_STATUS_OK) {
+	if (decoded != AAC_DECODER_FRAME_SAMPLES || info.status != MPEG_AAC_STATUS_OK ||
+	    info.channels != dec->channels) {
+		/* A rejected packet may already have updated overlap and PNS state. */
+		mpeg_aac_init(state);
 		return info.status == MPEG_AAC_STATUS_UNSUPPORTED ? -ENOTSUP : -EBADMSG;
-	}
-	if (info.channels != dec->channels) {
-		return -EBADMSG;
 	}
 	for (size_t i = 0; i < AAC_DECODER_FRAME_SAMPLES; i++) {
 		const uint8_t *p = dec->pcm24 + i * 6U;

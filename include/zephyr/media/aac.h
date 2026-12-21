@@ -9,6 +9,9 @@
 #ifndef ZEPHYR_INCLUDE_MEDIA_AAC_H_
 #define ZEPHYR_INCLUDE_MEDIA_AAC_H_
 
+#ifndef __cplusplus
+#include <stdalign.h>
+#endif
 #include <stddef.h>
 #include <stdint.h>
 
@@ -27,9 +30,8 @@ extern "C" {
  * A decoder instance must not be used from two threads at once.
  */
 struct aac_decoder {
-	uint64_t _align;
-	uint8_t state[8200];
-	uint8_t scratch[24800];
+	alignas(8) uint8_t state[8200];
+	alignas(8) uint8_t scratch[24800];
 	uint8_t pcm24[AAC_DECODER_FRAME_SAMPLES * 6U];
 	uint32_t sample_rate;
 	uint32_t channels;
@@ -53,6 +55,9 @@ int aac_decoder_init(struct aac_decoder *dec);
  * Only AAC-LC (audio object type 2), 1024-sample frames, mono or stereo,
  * and ISO sampling rates present in the decoder table are accepted.
  *
+ * Success resets the decoding history. On error the previous configuration
+ * and decoding history remain unchanged.
+ *
  * @param dec Initialized decoder.
  * @param config MP4 decoder-specific audio configuration bytes.
  * @param config_size Size of @p config in bytes.
@@ -68,12 +73,17 @@ int aac_decoder_configure(struct aac_decoder *dec, const uint8_t *config, size_t
 /**
  * @brief Decode one raw MP4 AAC-LC access unit to interleaved 16-bit PCM.
  *
+ * A malformed, unsupported or channel-mismatched packet resets the filterbank
+ * and noise history. The configuration remains valid for the next packet.
+ * Invalid arguments leave the decoder state unchanged. PCM is written only
+ * on success.
+ *
  * @param dec Configured decoder.
  * @param data Raw AAC access unit (no ADTS header).
  * @param size Access unit size in bytes.
  * @param[out] pcm Output buffer with room for
  *                 AAC_DECODER_FRAME_SAMPLES * channels samples.
- * @param[out] samples Samples per channel decoded (1024 on success).
+ * @param[out] samples Samples per channel (1024 on success, zero on failure).
  *
  * @retval 0 Frame decoded.
  * @retval -EINVAL Invalid arguments.
@@ -84,13 +94,25 @@ int aac_decoder_configure(struct aac_decoder *dec, const uint8_t *config, size_t
 int aac_decoder_decode(struct aac_decoder *dec, const uint8_t *data, size_t size, int16_t *pcm,
 		       uint32_t *samples);
 
-/** @brief Sample rate from the last successful configure call. */
+/**
+ * @brief Get the configured sample rate in Hz.
+ *
+ * @param dec Initialized decoder or NULL.
+ *
+ * @return Configured value or zero for NULL or an unconfigured decoder.
+ */
 static inline uint32_t aac_decoder_sample_rate(const struct aac_decoder *dec)
 {
 	return dec != NULL ? dec->sample_rate : 0U;
 }
 
-/** @brief Channel count from the last successful configure call. */
+/**
+ * @brief Get the configured channel count.
+ *
+ * @param dec Initialized decoder or NULL.
+ *
+ * @return Configured value or zero for NULL or an unconfigured decoder.
+ */
 static inline uint32_t aac_decoder_channels(const struct aac_decoder *dec)
 {
 	return dec != NULL ? dec->channels : 0U;
