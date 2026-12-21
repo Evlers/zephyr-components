@@ -150,14 +150,65 @@ static int record_table(struct session *s, struct index_track *t, uint32_t name,
 	return len - header == (uint64_t)table->count * stride ? 0 : -EBADMSG;
 }
 
+/* Support a leading gap followed by exactly one unit-rate media segment. */
+static int parse_elst(struct index_track *t, const uint8_t *buf, size_t payload)
+{
+	uint8_t version = buf[0];
+	uint32_t count = be32(buf + 4);
+	unsigned int entry_size = version == 1 ? 20U : 12U;
+
+	if (version > 1 || buf[1] || buf[2] || buf[3] ||
+	    (uint64_t)count * entry_size != payload - 8U) {
+		return -EBADMSG;
+	}
+	uint64_t empty_ticks = 0;
+	const uint8_t *p = buf + 8;
+
+	for (uint32_t i = 0; i < count; i++, p += entry_size) {
+		uint64_t segment;
+		int64_t media_time;
+
+		if (version == 1) {
+			segment = be64(p);
+			media_time = (int64_t)be64(p + 8);
+		} else {
+			segment = be32(p);
+			media_time = (int32_t)be32(p + 4);
+		}
+		uint16_t rate_int = be16(p + (version == 1 ? 16 : 8));
+		uint16_t rate_frac = be16(p + (version == 1 ? 18 : 10));
+
+		if (rate_int != 1U || rate_frac != 0U) {
+			return -ENOTSUP;
+		}
+		if (media_time == -1) {
+			if (t->has_edit || segment > UINT64_MAX - empty_ticks) {
+				return -ENOTSUP;
+			}
+			empty_ticks += segment;
+			continue;
+		}
+		if (media_time < 0 || t->has_edit) {
+			return -ENOTSUP;
+		}
+		t->has_edit = true;
+		t->edit_start_movie = empty_ticks;
+		t->edit_media_time = media_time;
+		t->edit_duration_movie = segment;
+	}
+	return t->has_edit ? 0 : -ENOTSUP;
+}
+
 static int record_edit_list(struct session *s, struct index_track *t, uint64_t pos, uint64_t len)
 {
 	uint8_t buf[128];
 	uint64_t offset = pos;
 	uint64_t end = pos + len;
-	bool seen_elst = false;
 
-	while (offset + 8U <= end) {
+	while (offset < end) {
+		if (end - offset < 8U) {
+			return -EBADMSG;
+		}
 		uint8_t hdr[8];
 		int rc = mp4_cached_read(s, offset, hdr, sizeof(hdr));
 
@@ -196,67 +247,27 @@ static int record_edit_list(struct session *s, struct index_track *t, uint64_t p
 			offset += box_size;
 			continue;
 		}
-		if (seen_elst) {
-			return -ENOTSUP;
-		}
-		seen_elst = true;
 		uint64_t payload = box_size - header_size;
 
-		if (payload < 8U || payload > sizeof(buf)) {
+		if (t->has_edit || payload < 8U) {
+			return -EBADMSG;
+		}
+		if (payload > sizeof(buf)) {
 			return -ENOTSUP;
 		}
 		rc = mp4_cached_read(s, offset + header_size, buf, (size_t)payload);
 		if (rc) {
 			return rc;
 		}
-		uint8_t version = buf[0];
-		uint32_t count = be32(buf + 4);
-		unsigned int entry_size = version == 1 ? 20U : 12U;
-
-		if (version > 1 || count > (payload - 8U) / entry_size) {
-			return -EBADMSG;
-		}
-		uint64_t empty_ticks = 0;
-		bool found = false;
-		const uint8_t *p = buf + 8;
-
-		for (uint32_t i = 0; i < count; i++, p += entry_size) {
-			uint64_t segment;
-			int64_t media_time;
-
-			if (version == 1) {
-				segment = be64(p);
-				media_time = (int64_t)be64(p + 8);
-			} else {
-				segment = be32(p);
-				media_time = (int32_t)be32(p + 4);
-			}
-			uint16_t rate_int = be16(p + (version == 1 ? 16 : 8));
-			uint16_t rate_frac = be16(p + (version == 1 ? 18 : 10));
-
-			if (rate_int != 1U || rate_frac != 0U) {
-				return -ENOTSUP;
-			}
-			if (media_time == -1) {
-				if (found || segment > UINT64_MAX - empty_ticks) {
-					return -ENOTSUP;
-				}
-				empty_ticks += segment;
-				continue;
-			}
-			if (media_time < 0 || found) {
-				return -ENOTSUP;
-			}
-			found = true;
-			t->has_edit = true;
-			t->edit_start_movie = empty_ticks;
-			t->edit_media_time = media_time;
-			t->edit_duration_movie = segment;
+		rc = parse_elst(t, buf, (size_t)payload);
+		if (rc) {
+			return rc;
 		}
 		offset += box_size;
 	}
-	return 0;
+	return t->has_edit ? 0 : -EBADMSG;
 }
+
 static int mp4d_box(void *token, unsigned int id, uint32_t *name, uint32_t flags, uint64_t pos,
 		    uint64_t len, unsigned int depth)
 {
@@ -289,10 +300,12 @@ static int mp4d_box(void *token, unsigned int id, uint32_t *name, uint32_t flags
 		*name = 0;
 		break;
 	case BOX_edts:
-		if (id >= MP4_MAX_TRACKS || depth < 1) {
+		if (id >= MP4_MAX_TRACKS || depth != 2 || s->tracks[id].has_edit) {
 			return -EBADMSG;
 		}
-		return record_edit_list(s, &s->tracks[id], pos, len);
+		/* minimp4 reports only success/failure. Preserve the callback errno. */
+		s->error = record_edit_list(s, &s->tracks[id], pos, len);
+		break;
 	case BOX_stsd:
 		if (id >= MP4_MAX_TRACKS || len < 4 || header_read(pos, buf, 4, s)) {
 			return -EBADMSG;

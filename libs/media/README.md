@@ -14,3 +14,15 @@ its own Kconfig and CMake entry.
 seeking; `aac/` decodes raw MP4 AAC-LC access units to interleaved 16-bit PCM.
 Vendored code and its provenance are documented under each library's `vendor/`
 directory.
+
+## Host regression
+
+Run `python3 libs/media/tests/run.py` from the module root with a C11 host
+compiler and FFmpeg on PATH. Use `--ffmpeg PATH` for a local binary. On Linux,
+add `--sanitize` for AddressSanitizer and UndefinedBehaviorSanitizer.
+
+The runner generates temporary AAC and MP4 fixtures. It checks indexed and
+explicit sampling rates, interleaved mono/stereo decoding against FFmpeg
+(SNR above 40 dB), independent decoder histories and recovery after bad
+packets. MP4 checks cover sample tables, edit-list timing, malformed boxes
+and a read failure on a separate page. No media files are required.

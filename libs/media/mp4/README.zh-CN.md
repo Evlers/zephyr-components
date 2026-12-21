@@ -21,9 +21,11 @@ LRU 页和 6 KiB 解码器配置池，不需要堆。同一工作区上的调用
    `movie_timescale`、`edit_start`（累计空编辑的呈现延迟，movie timescale
    计数）、`edit_media_time`（起始媒体时间，轨道 timescale 计数）和
    `edit_duration`（非空编辑段长度，movie timescale 计数）暴露，调用方可用这些
-   字段把原始 PTS 映射到统一的影片呈现时间线。多个非空编辑、负 media time
-   或非单位速率会被拒绝；超过 128 字节的编辑列表（最多 10 条 v0 或 6 条 v1
-   条目）返回 `-ENOTSUP`。
+   字段把原始 PTS 映射到统一的影片呈现时间线。轨道可以省略 `edts`。存在时仅支持一个
+   `elst`，允许在唯一的正常速率媒体段之前放置空编辑（media time 为 -1）。
+   全空列表、多媒体段、不支持的速率或超过 128 字节的列表载荷（最多 10 条 v0
+   或 6 条 v1 条目）返回 `-ENOTSUP`。重复容器、缺失列表或长度不符返回
+   `-EBADMSG`。读取失败时保留回调返回的负错误码。
 4. 使用 `mp4_seek_sync` 按 DTS 查找其之前的同步样本。缺少 `stss` 表示每个
    样本都是同步样本。使用 `mp4_page_reads` 统计页填充次数。
 

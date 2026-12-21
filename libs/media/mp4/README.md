@@ -26,9 +26,12 @@ invalidates all previous pointers. The caller closes the underlying source.
    ticks), `edit_media_time` (start media time in track ticks) and
    `edit_duration` (non-empty segment duration in movie timescale ticks).
    Callers can use these to map raw PTS to a common movie presentation
-   timeline. Multiple non-empty edits, negative media times and non-unit
-   rates are rejected. Edit lists larger than 128 bytes (at most 10 version-0
-   or 6 version-1 entries) are rejected with `-ENOTSUP`.
+   timeline. A track can omit `edts` or have one `elst` with optional leading
+   empty edits (media time -1) and exactly one unit-rate media segment.
+   Empty-only lists, multiple segments, unsupported rates and payloads over
+   128 bytes (10 v0 or 6 v1 entries) return `-ENOTSUP`. Duplicate boxes,
+   missing lists and inconsistent lengths return `-EBADMSG`. Read errors
+   retain the callback's negative errno.
 4. Use `mp4_seek_sync` for the preceding sync sample by DTS. Missing `stss`
    means every sample is a sync sample. Use `mp4_page_reads` to count fills.
 

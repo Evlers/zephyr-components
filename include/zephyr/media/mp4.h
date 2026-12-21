@@ -45,7 +45,7 @@ struct mp4_track {
 	const uint8_t *sps, *pps, *audio_config;
 	size_t sps_size, pps_size, audio_config_size;
 	uint8_t nal_length_bytes;
-	/* First non-empty edit list segment, if present.
+	/* Single media segment after any leading empty edits, if present.
 	 * movie_timescale is always set (it falls back to the track timescale).
 	 * edit_start is the accumulated empty-edit presentation delay in
 	 * movie_timescale ticks; edit_media_time is the starting media time in
@@ -76,7 +76,9 @@ struct mp4_sample {
  * @param[in] ctx Callback context retained for the session.
  * @param[in] size File length in bytes.
  *
- * @return Track count on success, negative errno on failure.
+ * @return Track count on success, negative errno on failure. Edit-list
+ *         parsing preserves read errors and returns -EBADMSG for malformed
+ *         layouts or -ENOTSUP for unsupported edit sequences.
  */
 int mp4_open(union mp4_workspace *work, mp4_read_at_t read_at, void *ctx, uint64_t size);
 
