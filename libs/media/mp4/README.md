@@ -42,7 +42,7 @@ From the module root, use a C11 compiler with POSIX extensions and assertions
 enabled. Only pass trusted reference fixtures to the eager implementation.
 
 ```sh
-cc -std=gnu11 -O2 -Iinclude -Ilibs/mp4/vendor/minimp4 libs/mp4/*.c \
-    libs/mp4/tests/compare.c -o /tmp/mp4-compare
+cc -std=gnu11 -O2 -Iinclude -Ilibs/media/mp4/vendor/minimp4 libs/media/mp4/*.c \
+    libs/media/mp4/tests/compare.c -o /tmp/mp4-compare
 /tmp/mp4-compare clip.mp4 long.mp4
 ```

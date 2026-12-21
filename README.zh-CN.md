@@ -14,7 +14,8 @@ zephyr-components/
 ├── CMakeLists.txt             # 模块构建入口（仅 libs 和 protocols）
 ├── Kconfig                    # 模块 Kconfig 入口
 ├── include/                   # 公共头文件
-├── libs/                      # 可复用库（音频解码、播放器等）
+├── libs/                      # 可复用库
+│   └── media/                 # 媒体库（MP4 解封装）
 ├── protocols/                 # 协议栈（各自带 Kconfig/CMake，按需启用）
 └── tools/                     # 主机侧脚本，不参与固件构建
 ```
@@ -31,7 +32,7 @@ list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-components")
 
 启用 `CONFIG_MP4_DEMUX` 后，可通过 `<zephyr/media/mp4.h>` 打开支持随机读取
 的 MP4 数据源，获取 AVC 和 AAC 的轨道配置、样本位置及时间戳。
-[MP4 解封装库](libs/mp4/README.md) 使用 24 KiB 固定工作区，索引按需分页读取。
+[MP4 解封装库](libs/media/mp4/README.md) 使用 24 KiB 固定工作区，索引按需分页读取。
 
 ## 工具
 

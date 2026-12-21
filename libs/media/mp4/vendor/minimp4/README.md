@@ -12,6 +12,6 @@ or incomplete parsing. It keeps the upstream box walker, track descriptions,
 AVC parameter sets and MPEG-4 decoder descriptors. The normal eager mode
 remains available to the host comparison test.
 
-Only `libs/mp4/mp4_open.c` and `libs/mp4/mp4_index.c` build the firmware
+Only `libs/media/mp4/mp4_open.c` and `libs/media/mp4/mp4_index.c` build the firmware
 implementation. Applications include `<zephyr/media/mp4.h>` and must not mix
 an eager consumer with this private implementation.

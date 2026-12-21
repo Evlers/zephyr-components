@@ -14,7 +14,8 @@ zephyr-components/
 ├── CMakeLists.txt             # module build entry (libs and protocols only)
 ├── Kconfig                    # module Kconfig entry
 ├── include/                   # public headers
-├── libs/                      # reusable libraries (audio decoders, players, ...)
+├── libs/                      # reusable libraries
+│   └── media/                 # media libraries (MP4 demultiplexer)
 ├── protocols/                 # protocol stacks (each with its own Kconfig/CMake)
 └── tools/                     # host-side scripts; not part of firmware build
 ```
@@ -31,7 +32,7 @@ list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-components")
 
 Enable `CONFIG_MP4_DEMUX` to open a seekable MP4 source through
 `<zephyr/media/mp4.h>` and query AVC/AAC track configuration, sample positions
-and timestamps. The [MP4 demultiplexer](libs/mp4/README.md) uses a fixed 24 KiB
+and timestamps. The [MP4 demultiplexer](libs/media/mp4/README.md) uses a fixed 24 KiB
 workspace and reads index pages on demand.
 
 ## Tools
