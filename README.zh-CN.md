@@ -15,7 +15,7 @@ zephyr-components/
 ├── Kconfig                    # 模块 Kconfig 入口
 ├── include/                   # 公共头文件
 ├── libs/                      # 可复用库
-│   └── media/                 # 媒体库（MP4 解封装）
+│   └── media/                 # 媒体库（MP4 解封装、AAC 解码）
 ├── protocols/                 # 协议栈（各自带 Kconfig/CMake，按需启用）
 └── tools/                     # 主机侧脚本，不参与固件构建
 ```
@@ -33,6 +33,10 @@ list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-components")
 启用 `CONFIG_MP4_DEMUX` 后，可通过 `<zephyr/media/mp4.h>` 打开支持随机读取
 的 MP4 数据源，获取 AVC 和 AAC 的轨道配置、样本位置、时间戳及简单编辑列表
 字段。[MP4 解封装库](libs/media/mp4/README.md) 使用 24 KiB 固定工作区，索引按需分页读取。
+
+启用 `CONFIG_AAC_DECODER` 后，可通过 `<zephyr/media/aac.h>` 将 MP4 原始
+AAC-LC 访问单元解码为交错 16-bit PCM。解码器使用调用者提供的固定存储，
+底层为 `libs/media/aac/vendor/backspin/` 中的 Apache-2.0 backspin AAC-LC 实现。
 
 ## 工具
 

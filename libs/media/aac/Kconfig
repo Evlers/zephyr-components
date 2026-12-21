@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+config AAC_DECODER
+	bool "Raw AAC-LC decoder with fixed caller-owned storage"
+	help
+	  Decode MP4 raw AAC-LC access units to interleaved 16-bit PCM using
+	  the vendored clean-room backspin decoder. Callers provide a fixed
+	  struct aac_decoder; no heap or libm dependency is required.
