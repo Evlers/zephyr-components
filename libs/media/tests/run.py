@@ -6,6 +6,7 @@
 import argparse
 import errno
 import os
+import runpy
 from pathlib import Path
 import struct
 import subprocess
@@ -138,6 +139,8 @@ def main():
         tmp = Path(directory)
         compile_tests(tmp, args.sanitize)
         check_edits(tmp, fixtures(tmp, args.ffmpeg))
+        mp3 = runpy.run_path(str(MEDIA / "mp3/tests/check.py"))
+        mp3["run"](tmp, args.ffmpeg, args.sanitize)
     print("Media host regressions passed")
 
 

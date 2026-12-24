@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+config MP3_DECODER
+	bool "Streaming MPEG Layer III decoder"
+	depends on CPP && STD_CPP_VERSION >= 201402
+	help
+	  Decode MP3 chunks to signed interleaved PCM16 with caller-owned
+	  storage. The C interface uses the fixed-point OpenCORE decoder
+	  and the micro-mp3 stream parser. No C++ standard library is required.

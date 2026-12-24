@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+
+zephyr_library()
+zephyr_library_sources(
+	mp3_decoder.cpp
+	vendor/micro-mp3/src/mp3_decoder.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_alias_reduction.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_crc.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_dct_16.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_dct_6.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_dct_9.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_decode_header.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_dequantize_sample.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_equalizer.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_framedecoder.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_get_main_data_size.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_get_scale_factors.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_get_side_info.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_huffman_parsing.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_imdct_synth.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_mdct_18.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_mdct_6.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_mpeg2_get_scale_data.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_mpeg2_get_scale_factors.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_mpeg2_stereo_proc.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_normalize.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_poly_phase_synthesis.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_polyphase_filter_window.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_reorder.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_seek_synch.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_stereo_proc.cpp
+	vendor/micro-mp3/src/opencore-mp3dec/pvmp3_tables.cpp
+)
+zephyr_library_compile_options($<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>:-fwrapv>)
+zephyr_library_compile_definitions(MICRO_MP3_NO_ASM)

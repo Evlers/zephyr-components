@@ -5,5 +5,6 @@ menu "Media"
 
 rsource "mp4/Kconfig"
 rsource "aac/Kconfig"
+rsource "mp3/Kconfig"
 
 endmenu

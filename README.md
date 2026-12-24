@@ -15,7 +15,7 @@ zephyr-components/
 ├── Kconfig                    # module Kconfig entry
 ├── include/                   # public headers
 ├── libs/                      # reusable libraries
-│   └── media/                 # media libraries (MP4 demuxer, AAC decoder)
+│   └── media/                 # media libraries (MP4 demuxer, AAC and MP3 decoders)
 ├── protocols/                 # protocol stacks (each with its own Kconfig/CMake)
 └── tools/                     # host-side scripts; not part of firmware build
 ```
@@ -34,6 +34,10 @@ Enable `CONFIG_MP4_DEMUX` to open a seekable MP4 source through
 `<zephyr/media/mp4.h>` and query AVC/AAC track configuration, sample positions,
 timestamps and simple edit-list fields. The [MP4 demultiplexer](libs/media/mp4/README.md)
 uses a fixed 24 KiB workspace and reads index pages on demand.
+
+Enable `CONFIG_CPP=y`, `CONFIG_STD_CPP17=y` and `CONFIG_MP3_DECODER=y` to decode MP3 streams through
+`<zephyr/media/mp3.h>`. The [MP3 decoder](libs/media/mp3/README.md) uses 24 KiB of caller-owned
+state with the vendored fixed-point micro-mp3 implementation.
 
 Enable `CONFIG_AAC_DECODER` to decode MP4 raw AAC-LC access units through
 `<zephyr/media/aac.h>` into interleaved 16-bit PCM. The decoder uses
