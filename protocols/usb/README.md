@@ -1,6 +1,8 @@
 # USB
 
-Reusable USB host protocol support.
+[简体中文](README.zh-CN.md) | English
+
+USB host protocol support.
 
 ## Host mass storage (BOT/SCSI)
 

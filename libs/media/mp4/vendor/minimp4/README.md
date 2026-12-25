@@ -1,5 +1,7 @@
 # minimp4
 
+[简体中文](README.zh-CN.md) | English
+
 Vendored from [lieff/minimp4](https://github.com/lieff/minimp4/blob/67a67d0c5cd96c12131c52c067fe0db2a4fd123f/minimp4.h)
 at `67a67d0c5cd96c12131c52c067fe0db2a4fd123f` under CC0. The dedication
 is preserved at the top of `minimp4.h`. The upstream header before line-ending

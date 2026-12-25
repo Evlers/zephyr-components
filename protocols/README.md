@@ -1,9 +1,11 @@
 # protocols
 
-Reusable protocol stacks and protocol adapters that do not depend on a
-specific SoC or board. Each protocol provides its own Kconfig and CMake entry
-and is enabled on demand.
+[简体中文](README.zh-CN.md) | English
+
+Protocol stacks and protocol adapters provided by this module. Each protocol
+provides its own Kconfig and CMake entry and is enabled on demand.
 
 Current protocols:
 
-- `usb/`: USB host mass storage (BOT/SCSI) class and disk access bridge.
+- [`usb/`](usb/README.md): USB host mass storage (BOT/SCSI) class and disk
+  access bridge.

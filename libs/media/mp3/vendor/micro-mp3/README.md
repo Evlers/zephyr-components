@@ -1,5 +1,7 @@
 # micro-mp3 provenance
 
+[简体中文](README.zh-CN.md) | English
+
 Source [esphome-libs/micro-mp3](https://github.com/esphome-libs/micro-mp3/tree/3a423c453f8ae2f4cb9a497cfedfbbc9c536dfc0)
 at `3a423c453f8ae2f4cb9a497cfedfbbc9c536dfc0`. Retain the upstream
 [Apache-2.0 license](LICENSE), [NOTICE](NOTICE), file headers and

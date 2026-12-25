@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config PCM_FORMAT
+	bool "PCM stream descriptions"
+
+config PCM_CONVERT
+	bool "PCM sample and channel conversion"
+	select PCM_FORMAT
+
+if PCM_CONVERT
+
+config PCM_CONVERT_FLOAT
+	bool "IEEE binary32 conversion"
+	default y
+
+config PCM_CONVERT_FLOAT64
+	bool "IEEE binary64 conversion"
+	depends on PCM_CONVERT_FLOAT
+
+config PCM_CHANNEL_CONVERT
+	bool "Mono and stereo channel mapping"
+	default y
+
+config PCM_GAIN
+	bool "PCM gain and fades"
+
+config PCM_DITHER
+	bool "Allow optional TPDF dithering for integer precision reduction"
+
+endif

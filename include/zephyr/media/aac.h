@@ -95,6 +95,40 @@ int aac_decoder_decode(struct aac_decoder *dec, const uint8_t *data, size_t size
 		       uint32_t *samples);
 
 /**
+ * @brief Decode one AAC-LC access unit to packed interleaved S24_3LE.
+ *
+ * @param dec Configured decoder.
+ * @param data Raw AAC access unit.
+ * @param size Input bytes.
+ * @param[out] pcm Borrowed view until the next decoder operation, NULL on failure.
+ * @param[out] samples Frames per channel, zero on failure.
+ *
+ * @retval 0 Decoded 1024 frames with three bytes per channel per frame.
+ * @return Negative errno as for aac_decoder_decode().
+ */
+int aac_decoder_decode_pcm24(struct aac_decoder *dec, const uint8_t *data, size_t size,
+			     const uint8_t **pcm, uint32_t *samples);
+
+/**
+ * @brief Decode directly into native planar binary32 samples.
+ *
+ * Planes must not overlap each other, input or state. Discard the output
+ * planes on failure.
+ *
+ * @param dec Configured decoder.
+ * @param data Raw AAC access unit.
+ * @param size Input bytes.
+ * @param[out] left Space for 1024 floats.
+ * @param[out] right Space for 1024 floats, optional for mono.
+ * @param[out] samples Frames per channel, zero on failure.
+ *
+ * @retval 0 Decoded one frame.
+ * @return Negative errno as for aac_decoder_decode().
+ */
+int aac_decoder_decode_planar(struct aac_decoder *dec, const uint8_t *data, size_t size,
+			      float *left, float *right, uint32_t *samples);
+
+/**
  * @brief Get the configured sample rate in Hz.
  *
  * @param dec Initialized decoder or NULL.

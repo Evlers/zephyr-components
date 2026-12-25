@@ -29,6 +29,22 @@ def compile_tests(tmp, sanitize):
                     AAC / "aac_decoder.c", BACKSPIN / "src/aac.c",
                     BACKSPIN / "src/mpeg_pow43.c", AAC / "tests/decoder.c",
                     "-o", tmp / "decoder"], check=True)
+    pcm = MEDIA / "pcm"
+    wav = MEDIA / "wav"
+    opts = ["-Wall", "-Wextra", "-Werror", "-Wdouble-promotion"]
+    for variant in ([], ["-DCONFIG_PCM_CONVERT_FLOAT=1"]):
+        subprocess.run([*flags, *opts, *variant, pcm / "pcm_format.c",
+                        pcm / "pcm_convert.c", pcm / "pcm_gain.c",
+                        pcm / "tests/options.c", "-o", tmp / "options"], check=True)
+        subprocess.run([tmp / "options"], check=True)
+    subprocess.run([*flags, *opts, pcm / "pcm_format.c", wav / "wav.c",
+                    wav / "tests/parser.c", "-o", tmp / "wav"], check=True)
+    subprocess.run([tmp / "wav"], check=True)
+    for option in ("CONVERT_FLOAT", "CONVERT_FLOAT64", "CHANNEL_CONVERT", "DITHER"):
+        opts.append("-DCONFIG_PCM_" + option + "=1")
+    subprocess.run([*flags, *opts, pcm / "pcm_format.c", pcm / "pcm_convert.c",
+                    pcm / "pcm_gain.c", pcm / "tests/convert.c", "-o", tmp / "pcm"], check=True)
+    subprocess.run([tmp / "pcm"], check=True)
     for name in ("edits", "compare"):
         subprocess.run([*flags, "-I", MP4 / "vendor/minimp4",
                         MP4 / "mp4_open.c", MP4 / "mp4_index.c",

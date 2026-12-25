@@ -119,6 +119,43 @@ static void check_recovery(const struct packet *good, const struct packet *wrong
 	puts("AAC recovery: mismatched channels and truncated AU match a fresh decoder");
 }
 
+static void check_precision(const struct packet *p, unsigned channels)
+{
+	static struct aac_decoder d;
+	const uint8_t *asc = channels == 1 ? mono : stereo;
+	const uint8_t *packed;
+	int16_t pcm[AAC_DECODER_PCM16_SAMPLES];
+	float left[1024], right[1024];
+	uint32_t n;
+
+	assert(!aac_decoder_init(&d));
+	assert(!aac_decoder_configure(&d, asc, 2));
+	assert(!aac_decoder_decode(&d, p->bytes, p->size, pcm, &n));
+	assert(!aac_decoder_configure(&d, asc, 2));
+	assert(!aac_decoder_decode_planar(&d, p->bytes, p->size, left, right, &n));
+	assert(n == 1024);
+	assert(!aac_decoder_configure(&d, asc, 2));
+	assert(!aac_decoder_decode_pcm24(&d, p->bytes, p->size, &packed, &n));
+	assert(n == 1024);
+	unsigned low = 0;
+
+	for (unsigned i = 0; i < n * channels; i++) {
+		float x = (i % channels ? right : left)[i / channels];
+		int32_t expected = x >= 1 ? 8388607 : (x <= -1 ? -8388608 : (int32_t)(x * 8388608));
+		const uint8_t *b = packed + i * 3;
+		uint32_t actual = b[0] | b[1] << 8 | b[2] << 16;
+
+		assert(actual == ((uint32_t)expected & 0xffffff));
+		assert((uint16_t)pcm[i] == actual >> 8);
+		low |= b[0];
+	}
+	assert(low);
+	assert(aac_decoder_decode_pcm24(&d, p->bytes, 1, &packed, &n) == -EBADMSG);
+	assert(!packed && !n);
+	assert(aac_decoder_decode_planar(&d, p->bytes, p->size, left, left, &n) == -EINVAL);
+	assert(!n);
+}
+
 int main(int argc, char **argv)
 {
 	struct packet pkt[2], saved[2];
@@ -178,5 +215,7 @@ int main(int argc, char **argv)
 		fclose(ref[i]);
 	}
 	check_recovery(&saved[1], &saved[0]);
+	check_precision(&saved[0], 1);
+	check_precision(&saved[1], 2);
 	return 0;
 }

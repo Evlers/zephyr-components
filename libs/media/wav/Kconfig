@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config WAV_PARSER
+	bool "RIFF/WAVE PCM and IEEE float metadata"
+	select PCM_FORMAT

@@ -1,5 +1,7 @@
 # Backspin mpeg-decoders (AAC-LC subset)
 
+[简体中文](README.zh-CN.md) | English
+
 Vendored from [backspin-dj/mpeg-decoders](https://github.com/backspin-dj/mpeg-decoders)
 at commit `9ebde36ee6e64d2f1d7441d4d431ae8f5e6469db` under Apache-2.0
 (see `LICENSE` and `NOTICE`).

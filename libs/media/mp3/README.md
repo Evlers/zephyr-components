@@ -1,5 +1,7 @@
 # Streaming MP3 decoder
 
+[简体中文](README.zh-CN.md) | English
+
 Enable `CONFIG_CPP=y`, `CONFIG_STD_CPP17=y` and `CONFIG_MP3_DECODER=y`.
 C applications include `<zephyr/media/mp3.h>`. The private implementation uses
 micro-mp3 with the fixed-point OpenCORE Layer III decoder. It works with the

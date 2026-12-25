@@ -207,33 +207,92 @@ int aac_decoder_configure(struct aac_decoder *dec, const uint8_t *config, size_t
 	return 0;
 }
 
-int aac_decoder_decode(struct aac_decoder *dec, const uint8_t *data, size_t size, int16_t *pcm,
-		       uint32_t *samples)
+static int decode_frame(struct aac_decoder *dec, const uint8_t *data, size_t size,
+			float *left, float *right, uint32_t *samples)
 {
 	struct mpeg_aac_state *state;
 	struct mpeg_aac_scratch *scratch;
 	struct mpeg_aac_frame_info info;
 	uint32_t decoded;
 
-	if (samples == NULL) {
+	if (!samples) {
 		return -EINVAL;
 	}
-	*samples = 0U;
-	if (dec == NULL || data == NULL || pcm == NULL ||
-	    size == 0U || size > UINT32_MAX) {
+	*samples = 0;
+	if (!dec || !data || !size || size > UINT32_MAX) {
 		return -EINVAL;
 	}
 	if (!dec->configured) {
 		return -EIO;
 	}
 	aac_state(dec, &state, &scratch);
-	decoded = mpeg_aac_decode_raw_pcm24(state, scratch, data, (uint32_t)size, dec->sr_index,
-					    dec->pcm24, &info);
+	if (left) {
+		decoded = mpeg_aac_decode_raw_planar(state, scratch, data, size, dec->sr_index,
+						     left, right, &info);
+	} else {
+		decoded = mpeg_aac_decode_raw_pcm24(state, scratch, data, size, dec->sr_index,
+						    dec->pcm24, &info);
+	}
 	if (decoded != AAC_DECODER_FRAME_SAMPLES || info.status != MPEG_AAC_STATUS_OK ||
 	    info.channels != dec->channels) {
 		/* A rejected packet may already have updated overlap and PNS state. */
 		mpeg_aac_init(state);
 		return info.status == MPEG_AAC_STATUS_UNSUPPORTED ? -ENOTSUP : -EBADMSG;
+	}
+	*samples = decoded;
+	return 0;
+}
+
+int aac_decoder_decode_planar(struct aac_decoder *dec, const uint8_t *data, size_t size,
+			      float *left, float *right, uint32_t *samples)
+{
+	if (!left || left == right || (dec && dec->channels == 2 && !right)) {
+		if (samples) {
+			*samples = 0;
+		}
+		return -EINVAL;
+	}
+	return decode_frame(dec, data, size, left, right, samples);
+}
+
+int aac_decoder_decode_pcm24(struct aac_decoder *dec, const uint8_t *data, size_t size,
+			     const uint8_t **pcm, uint32_t *samples)
+{
+	if (!pcm) {
+		if (samples) {
+			*samples = 0;
+		}
+		return -EINVAL;
+	}
+	*pcm = NULL;
+	int rc = decode_frame(dec, data, size, NULL, NULL, samples);
+
+	if (rc) {
+		return rc;
+	}
+	/* The backend always packs two channels, duplicating mono. */
+	if (dec->channels == 1) {
+		for (size_t i = 1; i < AAC_DECODER_FRAME_SAMPLES; i++) {
+			memcpy(dec->pcm24 + 3 * i, dec->pcm24 + 6 * i, 3);
+		}
+	}
+	*pcm = dec->pcm24;
+	return 0;
+}
+
+int aac_decoder_decode(struct aac_decoder *dec, const uint8_t *data, size_t size, int16_t *pcm,
+		       uint32_t *samples)
+{
+	if (!pcm) {
+		if (samples) {
+			*samples = 0;
+		}
+		return -EINVAL;
+	}
+	int rc = decode_frame(dec, data, size, NULL, NULL, samples);
+
+	if (rc) {
+		return rc;
 	}
 	for (size_t i = 0; i < AAC_DECODER_FRAME_SAMPLES; i++) {
 		const uint8_t *p = dec->pcm24 + i * 6U;
