@@ -2,8 +2,8 @@
 
 [English](README.md) | 简体中文
 
-与 `include/zephyr/media/` 下公共头文件对应的媒体库。每个库使用调用方提供的固定存储且
-不分配堆，并通过自身的 Kconfig 和 CMake 入口按需启用。
+与 `include/zephyr/media/` 下公共头文件对应的媒体库。各库按需启用。
+FLAC 解码器使用 C 库堆，其他媒体库使用调用方提供的存储。
 
 | 库 | Kconfig | 公共头文件 | 文档 |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@
 | `mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/mp4.h>` | [分页式 MP4 解复用器](mp4/README.zh-CN.md) |
 | `aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/aac.h>` | [AAC-LC 解码器](aac/README.zh-CN.md) |
 | `mp3/` | `CONFIG_MP3_DECODER` | `<zephyr/media/mp3.h>` | [流式 MP3 解码器](mp3/README.zh-CN.md) |
+| `flac/` | `CONFIG_FLAC_DECODER` | `<zephyr/media/flac.h>` | [FLAC 解码器](flac/README.zh-CN.md) |
 
 `pcm/` 提供 PCM 格式描述、采样/声道转换和可选的增益斜坡（`CONFIG_PCM_GAIN`）；只需要
 格式描述辅助函数时启用 `CONFIG_PCM_FORMAT` 即可。`wav/` 解析 RIFF/WAVE 元数据，
@@ -31,3 +32,5 @@ MP3 和 MP4 样本，检查带索引和显式采样率、单/双声道交错解�
 VBR、标签、gapless 裁剪、大 Xing/Info 计数、部分帧与整帧截断、非法流、格式切换和
 解码器复用。MP4 检查覆盖样本表、编辑列表时间、畸形 box 以及跨页读取失败。不需要任何
 媒体文件。
+
+FLAC 回归逐样本核对单声道、双声道和六声道 PCM，验证读取错误、截断、CRC 和可选的 MD5 校验。

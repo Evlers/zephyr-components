@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config FLAC_DECODER
+	bool "Native FLAC decoder (Xiph libFLAC)"
+	select REQUIRES_FULL_LIBC
+	help
+	  Enable the upstream FLAC stream decoder and the synchronous block
+	  reader. Both use the C library heap. Size it for the maximum block
+	  size, bit depth, channel count and concurrent decoders.

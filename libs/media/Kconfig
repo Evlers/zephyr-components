@@ -6,6 +6,7 @@ menu "Media"
 rsource "mp4/Kconfig"
 rsource "aac/Kconfig"
 rsource "mp3/Kconfig"
+rsource "flac/Kconfig"
 rsource "wav/Kconfig"
 rsource "pcm/Kconfig"
 

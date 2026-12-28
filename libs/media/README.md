@@ -3,8 +3,8 @@
 [简体中文](README.zh-CN.md) | English
 
 Media libraries matching the public headers under `include/zephyr/media/`.
-Each library uses caller-owned fixed storage with no heap allocation and is
-opt-in through its own Kconfig and CMake entry.
+Enable each library independently. FLAC uses the C library heap.
+The other media libraries use caller-owned storage.
 
 | Library | Kconfig | Public header | Documentation |
 | --- | --- | --- | --- |
@@ -13,6 +13,7 @@ opt-in through its own Kconfig and CMake entry.
 | `mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/mp4.h>` | [Paged MP4 demultiplexer](mp4/README.md) |
 | `aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/aac.h>` | [AAC-LC decoder](aac/README.md) |
 | `mp3/` | `CONFIG_MP3_DECODER` | `<zephyr/media/mp3.h>` | [Streaming MP3 decoder](mp3/README.md) |
+| `flac/` | `CONFIG_FLAC_DECODER` | `<zephyr/media/flac.h>` | [FLAC decoder](flac/README.md) |
 
 `pcm/` provides PCM format descriptions, sample/channel conversion and optional
 gain ramps (`CONFIG_PCM_GAIN`); `CONFIG_PCM_FORMAT` suffices for the description
@@ -39,3 +40,6 @@ tags, gapless trimming, large Xing/Info counts, partial and whole-frame
 truncation, invalid streams, format changes and decoder reuse. MP4 checks cover
 sample tables, edit-list timing, malformed boxes and a read failure on a
 separate page. No media files are required.
+
+FLAC tests compare mono, stereo and six-channel PCM sample by sample and
+exercise read errors, truncation, CRC and optional MD5 verification.

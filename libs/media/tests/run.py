@@ -155,6 +155,8 @@ def main():
         tmp = Path(directory)
         compile_tests(tmp, args.sanitize)
         check_edits(tmp, fixtures(tmp, args.ffmpeg))
+        flac = runpy.run_path(str(MEDIA / "flac/tests/check.py"))
+        flac["run"](tmp, args.ffmpeg, args.sanitize)
         mp3 = runpy.run_path(str(MEDIA / "mp3/tests/check.py"))
         mp3["run"](tmp, args.ffmpeg, args.sanitize)
     print("Media host regressions passed")
