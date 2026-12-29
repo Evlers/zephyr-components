@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig AUDIO_READER
+	bool "Synchronous audio reader"
+	select PCM_FORMAT
+	select REQUIRES_FULL_LIBC
+	help
+	  Read interleaved PCM from a buffer or a byte-range callback.
+	  Budget libc heap and caller stack for the selected codecs.
+
+if AUDIO_READER
+
+config AUDIO_READER_WAV
+	bool "RIFF/WAVE PCM and IEEE float"
+	default y
+	select WAV_PARSER
+
+config AUDIO_READER_MP3
+	bool "MPEG Layer III"
+	depends on CPP && STD_CPP_VERSION >= 201402
+	select MP3_DECODER
+
+config AUDIO_READER_ADTS
+	bool "ADTS AAC-LC"
+	select AAC_DECODER
+
+config AUDIO_READER_M4A
+	bool "MP4/M4A AAC-LC"
+	select AAC_DECODER
+	select MP4_DEMUX
+
+config AUDIO_READER_AAC
+	def_bool AUDIO_READER_ADTS || AUDIO_READER_M4A
+
+config AUDIO_READER_AAC_PCM16
+	bool "Decode AAC directly to 16-bit PCM"
+	depends on AUDIO_READER_AAC
+	help
+	  Skip packed 24-bit output when the consumer only uses 16 bits.
+
+config AUDIO_READER_FLAC
+	bool "Native FLAC"
+	select FLAC_DECODER
+
+config AUDIO_READER_FLAC_MD5
+	bool "Verify FLAC STREAMINFO MD5 on a complete pass"
+	depends on AUDIO_READER_FLAC
+	default y
+
+config AUDIO_READER_VORBIS
+	bool "Ogg Vorbis"
+	select VORBIS_DECODER
+
+config AUDIO_READER_OPUS
+	bool "Ogg Opus"
+	select OPUSFILE
+
+config AUDIO_READER_OGG
+	def_bool AUDIO_READER_VORBIS || AUDIO_READER_OPUS
+
+endif # AUDIO_READER

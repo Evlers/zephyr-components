@@ -5,6 +5,7 @@ menu "Media"
 
 menu "Audio"
 
+rsource "audio/reader/Kconfig"
 rsource "audio/pcm/Kconfig"
 rsource "audio/codecs/wav/Kconfig"
 rsource "audio/codecs/aac/Kconfig"

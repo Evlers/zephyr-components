@@ -8,6 +8,7 @@
 
 | 库 | Kconfig | 公共头文件 | 文档 |
 | --- | --- | --- | --- |
+| `audio/reader/` | `CONFIG_AUDIO_READER` | `<zephyr/media/audio/reader.h>` | [音频读取器](audio/reader/README.zh-CN.md) |
 | `audio/pcm/` | `CONFIG_PCM_CONVERT` | `<zephyr/media/audio/pcm.h>` | [PCM 格式与转换](audio/pcm/README.zh-CN.md) |
 | `audio/codecs/wav/` | `CONFIG_WAV_PARSER` | `<zephyr/media/audio/codecs/wav.h>` | [WAV 解析器](audio/codecs/wav/README.zh-CN.md) |
 | `audio/codecs/aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/audio/codecs/aac.h>` | [AAC-LC 解码器](audio/codecs/aac/README.zh-CN.md) |
@@ -27,6 +28,7 @@
 | `container/mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/container/mp4.h>` | [分页式 MP4 解复用器](container/mp4/README.zh-CN.md) |
 | `container/ogg/` | `CONFIG_OGG` | `<ogg/ogg.h>` | [libogg](container/ogg/README.zh-CN.md) |
 
+MP4 时间换算和音轨裁剪见 `<zephyr/media/container/mp4_timeline.h>`。
 第三方源码与来源说明保留在各库的 `vendor/` 目录中。
 
 ## 主机回归测试

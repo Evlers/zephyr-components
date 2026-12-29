@@ -8,6 +8,7 @@ Enable each library independently. See its documentation for dependencies, memor
 
 | Library | Kconfig | Public header | Documentation |
 | --- | --- | --- | --- |
+| `audio/reader/` | `CONFIG_AUDIO_READER` | `<zephyr/media/audio/reader.h>` | [Audio reader](audio/reader/README.md) |
 | `audio/pcm/` | `CONFIG_PCM_CONVERT` | `<zephyr/media/audio/pcm.h>` | [PCM formats and conversion](audio/pcm/README.md) |
 | `audio/codecs/wav/` | `CONFIG_WAV_PARSER` | `<zephyr/media/audio/codecs/wav.h>` | [WAV reader](audio/codecs/wav/README.md) |
 | `audio/codecs/aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/audio/codecs/aac.h>` | [AAC-LC decoder](audio/codecs/aac/README.md) |
@@ -27,7 +28,8 @@ for sample and channel conversion and `CONFIG_PCM_GAIN` for gain ramps.
 | `container/mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/container/mp4.h>` | [Paged MP4 demultiplexer](container/mp4/README.md) |
 | `container/ogg/` | `CONFIG_OGG` | `<ogg/ogg.h>` | [libogg](container/ogg/README.md) |
 
-Source and provenance for third-party libraries are in their respective
+Use `<zephyr/media/container/mp4_timeline.h>` for MP4 time conversion and audio
+trimming. Source and provenance for third-party libraries are in their respective
 `vendor/` directories.
 
 ## Host regression
