@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config OPUSFILE
+	bool "Ogg Opus decoder (libopusfile)"
+	select OGG
+	select OPUS
+	help
+	  Decode Ogg Opus via application-supplied read/seek/tell callbacks.
+	  The output sample rate is 48 kHz.
+
+config OPUSFILE_STREAM
+	bool "Include libopusfile memory and stdio convenience functions"
+	depends on OPUSFILE
+	help
+	  Build upstream stream.c. File helpers require a libc with POSIX
+	  file I/O including fdopen, fseeko and ftello.

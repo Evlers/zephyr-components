@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config OGG
+	bool "Ogg bitstream framing (libogg)"
+	select REQUIRES_FULL_LIBC
+	help
+	  Enable the upstream bit packing, packet, page and stream APIs.
+	  Buffers grow on the C library heap.

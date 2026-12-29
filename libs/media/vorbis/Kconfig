@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+
+config VORBIS_DECODER
+	bool "Fixed-point Ogg Vorbis decoder (Tremor)"
+	select OGG
+	help
+	  Enable the upstream integer Vorbis decoder and ov_* file callbacks.
+	  Budget heap for the stream's codebooks and stack for synthesis.

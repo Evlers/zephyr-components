@@ -2,8 +2,7 @@
 
 [English](README.md) | 简体中文
 
-与 `include/zephyr/media/` 下公共头文件对应的媒体库。各库按需启用。
-FLAC 解码器使用 C 库堆，其他媒体库使用调用方提供的存储。
+各媒体库可单独启用。依赖项、内存需求与接口用法见各库文档。
 
 | 库 | Kconfig | 公共头文件 | 文档 |
 | --- | --- | --- | --- |
@@ -13,6 +12,10 @@ FLAC 解码器使用 C 库堆，其他媒体库使用调用方提供的存储。
 | `aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/aac.h>` | [AAC-LC 解码器](aac/README.zh-CN.md) |
 | `mp3/` | `CONFIG_MP3_DECODER` | `<zephyr/media/mp3.h>` | [流式 MP3 解码器](mp3/README.zh-CN.md) |
 | `flac/` | `CONFIG_FLAC_DECODER` | `<zephyr/media/flac.h>` | [FLAC 解码器](flac/README.zh-CN.md) |
+| `ogg/` | `CONFIG_OGG` | `<ogg/ogg.h>` | [libogg](ogg/README.zh-CN.md) |
+| `vorbis/` | `CONFIG_VORBIS_DECODER` | `<tremor/ivorbisfile.h>` | [Tremor](vorbis/README.zh-CN.md) |
+| `opus/` | `CONFIG_OPUS` | `<opus.h>` | [libopus](opus/README.zh-CN.md) |
+| `opusfile/` | `CONFIG_OPUSFILE` | `<opusfile.h>` | [libopusfile](opusfile/README.zh-CN.md) |
 
 `pcm/` 提供 PCM 格式描述、采样/声道转换和可选的增益斜坡（`CONFIG_PCM_GAIN`）；只需要
 格式描述辅助函数时启用 `CONFIG_PCM_FORMAT` 即可。`wav/` 解析 RIFF/WAVE 元数据，

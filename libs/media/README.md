@@ -2,9 +2,7 @@
 
 [简体中文](README.zh-CN.md) | English
 
-Media libraries matching the public headers under `include/zephyr/media/`.
-Enable each library independently. FLAC uses the C library heap.
-The other media libraries use caller-owned storage.
+Enable each library independently. See its documentation for dependencies, memory requirements and usage.
 
 | Library | Kconfig | Public header | Documentation |
 | --- | --- | --- | --- |
@@ -14,6 +12,10 @@ The other media libraries use caller-owned storage.
 | `aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/aac.h>` | [AAC-LC decoder](aac/README.md) |
 | `mp3/` | `CONFIG_MP3_DECODER` | `<zephyr/media/mp3.h>` | [Streaming MP3 decoder](mp3/README.md) |
 | `flac/` | `CONFIG_FLAC_DECODER` | `<zephyr/media/flac.h>` | [FLAC decoder](flac/README.md) |
+| `ogg/` | `CONFIG_OGG` | `<ogg/ogg.h>` | [libogg](ogg/README.md) |
+| `vorbis/` | `CONFIG_VORBIS_DECODER` | `<tremor/ivorbisfile.h>` | [Tremor](vorbis/README.md) |
+| `opus/` | `CONFIG_OPUS` | `<opus.h>` | [libopus](opus/README.md) |
+| `opusfile/` | `CONFIG_OPUSFILE` | `<opusfile.h>` | [libopusfile](opusfile/README.md) |
 
 `pcm/` provides PCM format descriptions, sample/channel conversion and optional
 gain ramps (`CONFIG_PCM_GAIN`); `CONFIG_PCM_FORMAT` suffices for the description

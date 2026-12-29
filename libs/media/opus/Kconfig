@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig OPUS
+	bool "Opus codec (libopus)"
+	select REQUIRES_FULL_LIBC
+	help
+	  Enable the upstream packet codec independently of Ogg framing.
+
+if OPUS
+
+config OPUS_FIXED_POINT
+	bool "Use fixed-point arithmetic"
+	default y
+
+config OPUS_FLOAT_API
+	bool "Expose floating-point PCM entry points" if OPUS_FIXED_POINT
+	default y if !OPUS_FIXED_POINT
+	help
+	  Also build the floating-point API and encoder analysis routines.
+	  Floating-point builds always include this API.
+
+config OPUS_ARM_ASM
+	bool "Use upstream ARM DSP instructions when supported"
+	depends on OPUS_FIXED_POINT && ARM
+	default y
+	help
+	  Use the ARM inline assembly path only for compatible ARM-state
+	  targets with DSP instructions. Otherwise use portable C.
+
+endif
