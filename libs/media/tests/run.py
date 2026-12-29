@@ -13,8 +13,10 @@ import subprocess
 import tempfile
 
 MEDIA = Path(__file__).resolve().parents[1]
-AAC = MEDIA / "aac"
-MP4 = MEDIA / "mp4"
+AUDIO = MEDIA / "audio"
+CODECS = AUDIO / "codecs"
+AAC = CODECS / "aac"
+MP4 = MEDIA / "container/mp4"
 BACKSPIN = AAC / "vendor/backspin"
 
 
@@ -29,8 +31,8 @@ def compile_tests(tmp, sanitize):
                     AAC / "aac_decoder.c", BACKSPIN / "src/aac.c",
                     BACKSPIN / "src/mpeg_pow43.c", AAC / "tests/decoder.c",
                     "-o", tmp / "decoder"], check=True)
-    pcm = MEDIA / "pcm"
-    wav = MEDIA / "wav"
+    pcm = AUDIO / "pcm"
+    wav = CODECS / "wav"
     opts = ["-Wall", "-Wextra", "-Werror", "-Wdouble-promotion"]
     for variant in ([], ["-DCONFIG_PCM_CONVERT_FLOAT=1"]):
         subprocess.run([*flags, *opts, *variant, pcm / "pcm_format.c",
@@ -155,9 +157,9 @@ def main():
         tmp = Path(directory)
         compile_tests(tmp, args.sanitize)
         check_edits(tmp, fixtures(tmp, args.ffmpeg))
-        flac = runpy.run_path(str(MEDIA / "flac/tests/check.py"))
+        flac = runpy.run_path(str(CODECS / "flac/tests/check.py"))
         flac["run"](tmp, args.ffmpeg, args.sanitize)
-        mp3 = runpy.run_path(str(MEDIA / "mp3/tests/check.py"))
+        mp3 = runpy.run_path(str(CODECS / "mp3/tests/check.py"))
         mp3["run"](tmp, args.ffmpeg, args.sanitize)
     print("Media host regressions passed")
 

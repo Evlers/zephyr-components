@@ -4,27 +4,31 @@
 
 Enable each library independently. See its documentation for dependencies, memory requirements and usage.
 
+## Audio
+
 | Library | Kconfig | Public header | Documentation |
 | --- | --- | --- | --- |
-| `pcm/` | `CONFIG_PCM_CONVERT` | `<zephyr/media/pcm.h>` | [PCM formats and conversion](pcm/README.md) |
-| `wav/` | `CONFIG_WAV_PARSER` | `<zephyr/media/wav.h>` | [WAV reader](wav/README.md) |
-| `mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/mp4.h>` | [Paged MP4 demultiplexer](mp4/README.md) |
-| `aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/aac.h>` | [AAC-LC decoder](aac/README.md) |
-| `mp3/` | `CONFIG_MP3_DECODER` | `<zephyr/media/mp3.h>` | [Streaming MP3 decoder](mp3/README.md) |
-| `flac/` | `CONFIG_FLAC_DECODER` | `<zephyr/media/flac.h>` | [FLAC decoder](flac/README.md) |
-| `ogg/` | `CONFIG_OGG` | `<ogg/ogg.h>` | [libogg](ogg/README.md) |
-| `vorbis/` | `CONFIG_VORBIS_DECODER` | `<tremor/ivorbisfile.h>` | [Tremor](vorbis/README.md) |
-| `opus/` | `CONFIG_OPUS` | `<opus.h>` | [libopus](opus/README.md) |
-| `opusfile/` | `CONFIG_OPUSFILE` | `<opusfile.h>` | [libopusfile](opusfile/README.md) |
+| `audio/pcm/` | `CONFIG_PCM_CONVERT` | `<zephyr/media/audio/pcm.h>` | [PCM formats and conversion](audio/pcm/README.md) |
+| `audio/codecs/wav/` | `CONFIG_WAV_PARSER` | `<zephyr/media/audio/codecs/wav.h>` | [WAV reader](audio/codecs/wav/README.md) |
+| `audio/codecs/aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/audio/codecs/aac.h>` | [AAC-LC decoder](audio/codecs/aac/README.md) |
+| `audio/codecs/mp3/` | `CONFIG_MP3_DECODER` | `<zephyr/media/audio/codecs/mp3.h>` | [Streaming MP3 decoder](audio/codecs/mp3/README.md) |
+| `audio/codecs/flac/` | `CONFIG_FLAC_DECODER` | `<zephyr/media/audio/codecs/flac.h>` | [FLAC decoder](audio/codecs/flac/README.md) |
+| `audio/codecs/vorbis/` | `CONFIG_VORBIS_DECODER` | `<tremor/ivorbisfile.h>` | [Tremor](audio/codecs/vorbis/README.md) |
+| `audio/codecs/opus/` | `CONFIG_OPUS` | `<opus.h>` | [libopus](audio/codecs/opus/README.md) |
+| `audio/codecs/opusfile/` | `CONFIG_OPUSFILE` | `<opusfile.h>` | [libopusfile](audio/codecs/opusfile/README.md) |
 
-`pcm/` provides PCM format descriptions, sample/channel conversion and optional
-gain ramps (`CONFIG_PCM_GAIN`); `CONFIG_PCM_FORMAT` suffices for the description
-helpers alone.
-`wav/` parses RIFF/WAVE metadata, `mp4/` provides MP4 metadata, sample tables,
-simple edit-list fields and seeking, `aac/` decodes raw MP4 AAC-LC access units
-to PCM16, packed PCM24 or planar float, and `mp3/` decodes raw MPEG Layer III
-streams to PCM16. Vendored code and its provenance are documented under each
-library's `vendor/` directory.
+Enable `CONFIG_PCM_FORMAT` for format descriptions alone. Use `CONFIG_PCM_CONVERT`
+for sample and channel conversion and `CONFIG_PCM_GAIN` for gain ramps.
+
+## Containers
+
+| Library | Kconfig | Public header | Documentation |
+| --- | --- | --- | --- |
+| `container/mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/container/mp4.h>` | [Paged MP4 demultiplexer](container/mp4/README.md) |
+| `container/ogg/` | `CONFIG_OGG` | `<ogg/ogg.h>` | [libogg](container/ogg/README.md) |
+
+Source and provenance for third-party libraries are in their respective
+`vendor/` directories.
 
 ## Host regression
 

@@ -3,15 +3,24 @@
 
 menu "Media"
 
-rsource "mp4/Kconfig"
-rsource "aac/Kconfig"
-rsource "mp3/Kconfig"
-rsource "flac/Kconfig"
-rsource "ogg/Kconfig"
-rsource "vorbis/Kconfig"
-rsource "opus/Kconfig"
-rsource "opusfile/Kconfig"
-rsource "wav/Kconfig"
-rsource "pcm/Kconfig"
+menu "Audio"
+
+rsource "audio/pcm/Kconfig"
+rsource "audio/codecs/wav/Kconfig"
+rsource "audio/codecs/aac/Kconfig"
+rsource "audio/codecs/mp3/Kconfig"
+rsource "audio/codecs/flac/Kconfig"
+rsource "audio/codecs/vorbis/Kconfig"
+rsource "audio/codecs/opus/Kconfig"
+rsource "audio/codecs/opusfile/Kconfig"
+
+endmenu
+
+menu "Containers"
+
+rsource "container/mp4/Kconfig"
+rsource "container/ogg/Kconfig"
+
+endmenu
 
 endmenu

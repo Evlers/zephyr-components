@@ -4,24 +4,30 @@
 
 各媒体库可单独启用。依赖项、内存需求与接口用法见各库文档。
 
+## 音频
+
 | 库 | Kconfig | 公共头文件 | 文档 |
 | --- | --- | --- | --- |
-| `pcm/` | `CONFIG_PCM_CONVERT` | `<zephyr/media/pcm.h>` | [PCM 格式与转换](pcm/README.zh-CN.md) |
-| `wav/` | `CONFIG_WAV_PARSER` | `<zephyr/media/wav.h>` | [WAV 解析器](wav/README.zh-CN.md) |
-| `mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/mp4.h>` | [分页式 MP4 解复用器](mp4/README.zh-CN.md) |
-| `aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/aac.h>` | [AAC-LC 解码器](aac/README.zh-CN.md) |
-| `mp3/` | `CONFIG_MP3_DECODER` | `<zephyr/media/mp3.h>` | [流式 MP3 解码器](mp3/README.zh-CN.md) |
-| `flac/` | `CONFIG_FLAC_DECODER` | `<zephyr/media/flac.h>` | [FLAC 解码器](flac/README.zh-CN.md) |
-| `ogg/` | `CONFIG_OGG` | `<ogg/ogg.h>` | [libogg](ogg/README.zh-CN.md) |
-| `vorbis/` | `CONFIG_VORBIS_DECODER` | `<tremor/ivorbisfile.h>` | [Tremor](vorbis/README.zh-CN.md) |
-| `opus/` | `CONFIG_OPUS` | `<opus.h>` | [libopus](opus/README.zh-CN.md) |
-| `opusfile/` | `CONFIG_OPUSFILE` | `<opusfile.h>` | [libopusfile](opusfile/README.zh-CN.md) |
+| `audio/pcm/` | `CONFIG_PCM_CONVERT` | `<zephyr/media/audio/pcm.h>` | [PCM 格式与转换](audio/pcm/README.zh-CN.md) |
+| `audio/codecs/wav/` | `CONFIG_WAV_PARSER` | `<zephyr/media/audio/codecs/wav.h>` | [WAV 解析器](audio/codecs/wav/README.zh-CN.md) |
+| `audio/codecs/aac/` | `CONFIG_AAC_DECODER` | `<zephyr/media/audio/codecs/aac.h>` | [AAC-LC 解码器](audio/codecs/aac/README.zh-CN.md) |
+| `audio/codecs/mp3/` | `CONFIG_MP3_DECODER` | `<zephyr/media/audio/codecs/mp3.h>` | [流式 MP3 解码器](audio/codecs/mp3/README.zh-CN.md) |
+| `audio/codecs/flac/` | `CONFIG_FLAC_DECODER` | `<zephyr/media/audio/codecs/flac.h>` | [FLAC 解码器](audio/codecs/flac/README.zh-CN.md) |
+| `audio/codecs/vorbis/` | `CONFIG_VORBIS_DECODER` | `<tremor/ivorbisfile.h>` | [Tremor](audio/codecs/vorbis/README.zh-CN.md) |
+| `audio/codecs/opus/` | `CONFIG_OPUS` | `<opus.h>` | [libopus](audio/codecs/opus/README.zh-CN.md) |
+| `audio/codecs/opusfile/` | `CONFIG_OPUSFILE` | `<opusfile.h>` | [libopusfile](audio/codecs/opusfile/README.zh-CN.md) |
 
-`pcm/` 提供 PCM 格式描述、采样/声道转换和可选的增益斜坡（`CONFIG_PCM_GAIN`）；只需要
-格式描述辅助函数时启用 `CONFIG_PCM_FORMAT` 即可。`wav/` 解析 RIFF/WAVE 元数据，
-`mp4/` 提供 MP4 元数据、样本表、简单编辑列表字段和定位，`aac/` 将 MP4 原始 AAC-LC
-访问单元解码为 PCM16、紧凑 PCM24 或分平面 float，`mp3/` 将原始 MPEG Layer III 流
-解码为 PCM16。第三方代码及其来源记录在每个库的 `vendor/` 目录中。
+只需描述 PCM 格式时，启用 `CONFIG_PCM_FORMAT` 即可。采样和声道转换由
+`CONFIG_PCM_CONVERT` 提供，增益控制可另启用 `CONFIG_PCM_GAIN`。
+
+## 容器
+
+| 库 | Kconfig | 公共头文件 | 文档 |
+| --- | --- | --- | --- |
+| `container/mp4/` | `CONFIG_MP4_DEMUX` | `<zephyr/media/container/mp4.h>` | [分页式 MP4 解复用器](container/mp4/README.zh-CN.md) |
+| `container/ogg/` | `CONFIG_OGG` | `<ogg/ogg.h>` | [libogg](container/ogg/README.zh-CN.md) |
+
+第三方源码与来源说明保留在各库的 `vendor/` 目录中。
 
 ## 主机回归测试
 
