@@ -7,7 +7,6 @@ menu "USB"
 
 config USBH_MSC_CLASS
 	bool "USB host mass storage (BOT/SCSI) class"
-	default y
 	depends on USB_HOST_STACK
 	help
 	  Read-only USB Mass Storage Bulk-Only Transport class for the Zephyr

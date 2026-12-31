@@ -17,7 +17,7 @@ INQUIRY, READ CAPACITY(10), READ(10)) and the class-specific BOT reset.
 Writes and formatting are not implemented; the disk bridge returns `-EROFS`
 for write and erase requests and only accepts 512-byte logical sectors.
 
-Enable `CONFIG_USB_HOST_STACK`, `CONFIG_USBH_MSC_CLASS` and, when a file
+The class defaults off. Enable `CONFIG_USB_HOST_STACK`, `CONFIG_USBH_MSC_CLASS` and, when a file
 system is needed, `CONFIG_USBH_MSC_DISK` together with `CONFIG_DISK_ACCESS`.
 The class depends on the Zephyr v4.5 USB host stack's private headers and
 uses the same `UHC_BUF_POOL_SIZE` and `UHC_XFER_COUNT` limits as the host

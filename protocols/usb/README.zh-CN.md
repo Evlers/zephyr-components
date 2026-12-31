@@ -16,6 +16,6 @@ USB 主机协议支持。
 类特定的 BOT 复位。不支持写入和格式化；磁盘桥接对写入和擦除请求返回 `-EROFS`，并且
 只接受 512 字节逻辑扇区。
 
-启用 `CONFIG_USB_HOST_STACK`、`CONFIG_USBH_MSC_CLASS`，需要文件系统时再启用
+MSC 类默认关闭。显式启用 `CONFIG_USB_HOST_STACK`、`CONFIG_USBH_MSC_CLASS`，需要文件系统时再启用
 `CONFIG_USBH_MSC_DISK` 和 `CONFIG_DISK_ACCESS`。该类依赖 Zephyr v4.5 USB 主机栈的
 私有头文件，并具有与主机控制器相同的 `UHC_BUF_POOL_SIZE` 和 `UHC_XFER_COUNT` 限制。
