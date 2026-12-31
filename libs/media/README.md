@@ -8,6 +8,7 @@ Enable each library independently. See its documentation for dependencies, memor
 
 | Library | Kconfig | Public header | Documentation |
 | --- | --- | --- | --- |
+| `audio/player/` | `CONFIG_AUDIO_PLAYER` / `CONFIG_AUDIO_PLAYER_FILE` | `<zephyr/media/audio/player.h>` | [Audio player](audio/player/README.md) |
 | `audio/reader/` | `CONFIG_AUDIO_READER` | `<zephyr/media/audio/reader.h>` | [Audio reader](audio/reader/README.md) |
 | `audio/pcm/` | `CONFIG_PCM_CONVERT` | `<zephyr/media/audio/pcm.h>` | [PCM formats and conversion](audio/pcm/README.md) |
 | `audio/codecs/wav/` | `CONFIG_WAV_PARSER` | `<zephyr/media/audio/codecs/wav.h>` | [WAV reader](audio/codecs/wav/README.md) |

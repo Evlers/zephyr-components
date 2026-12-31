@@ -8,6 +8,7 @@
 
 | 库 | Kconfig | 公共头文件 | 文档 |
 | --- | --- | --- | --- |
+| `audio/player/` | `CONFIG_AUDIO_PLAYER` / `CONFIG_AUDIO_PLAYER_FILE` | `<zephyr/media/audio/player.h>` | [音频播放器](audio/player/README.zh-CN.md) |
 | `audio/reader/` | `CONFIG_AUDIO_READER` | `<zephyr/media/audio/reader.h>` | [音频读取器](audio/reader/README.zh-CN.md) |
 | `audio/pcm/` | `CONFIG_PCM_CONVERT` | `<zephyr/media/audio/pcm.h>` | [PCM 格式与转换](audio/pcm/README.zh-CN.md) |
 | `audio/codecs/wav/` | `CONFIG_WAV_PARSER` | `<zephyr/media/audio/codecs/wav.h>` | [WAV 解析器](audio/codecs/wav/README.zh-CN.md) |

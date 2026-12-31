@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+tests:
+  media.audio.player.file:
+    platform_allow: native_sim/native/64
+    tags:
+      - audio
+      - filesystem
+  media.audio.player.shell:
+    platform_allow: native_sim/native/64
+    extra_args: EXTRA_CONF_FILE=shell.conf
+    tags:
+      - audio
+      - filesystem
+      - shell
+  media.audio.player.big_endian_output:
+    platform_allow: native_sim/native/64
+    extra_args: CONFIG_AUDIO_PLAYER_PCM_BIG_ENDIAN=y
+    tags:
+      - audio
+      - filesystem
+  media.audio.player.no_set_property:
+    platform_allow: native_sim/native/64
+    extra_args: EXTRA_CFLAGS=-DTEST_NO_SET=1
+    tags:
+      - audio
+      - filesystem
+  media.audio.player.no_apply_property:
+    platform_allow: native_sim/native/64
+    extra_args: EXTRA_CFLAGS=-DTEST_NO_APPLY=1
+    tags:
+      - audio
+      - filesystem

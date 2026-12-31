@@ -43,11 +43,16 @@ def compile_tests(tmp, sanitize):
                     wav / "tests/parser.c", "-o", tmp / "wav"], check=True)
     subprocess.run([tmp / "wav"], check=True)
     reader = AUDIO / "reader"
-    subprocess.run([*flags, *opts, "-DCONFIG_AUDIO_READER_WAV=1", "-I", reader,
-                    pcm / "pcm_format.c", wav / "wav.c", reader / "reader.c",
-                    reader / "formats/wav.c", reader / "tests/reader.c",
-                    "-o", tmp / "reader"], check=True)
+    player = AUDIO / "player"
+    reader_args = [*flags, *opts, "-DCONFIG_AUDIO_READER_WAV=1", "-I", reader,
+                   pcm / "pcm_format.c", wav / "wav.c", reader / "reader.c",
+                   reader / "formats/wav.c"]
+    subprocess.run([*reader_args, reader / "tests/reader.c", "-o", tmp / "reader"], check=True)
     subprocess.run([tmp / "reader"], check=True)
+    subprocess.run([*reader_args, "-DCONFIG_PCM_CHANNEL_CONVERT=1", pcm / "pcm_convert.c",
+                    player / "src/render.c", player / "tests/player.c",
+                    "-o", tmp / "player"], check=True)
+    subprocess.run([tmp / "player"], check=True)
     for option in ("CONVERT_FLOAT", "CONVERT_FLOAT64", "CHANNEL_CONVERT", "DITHER"):
         opts.append("-DCONFIG_PCM_" + option + "=1")
     subprocess.run([*flags, *opts, pcm / "pcm_format.c", pcm / "pcm_convert.c",

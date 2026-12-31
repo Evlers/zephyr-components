@@ -19,6 +19,9 @@ zephyr-components/
 
 ## 集成
 
+当前验证基于 Zephyr v4.5.0。只需将本仓库作为 Zephyr 模块引入，按需开启各组件。
+播放器的文件服务需要支持 PCM 数据传输的 codec。仅渲染时可关闭文件服务。
+
 在 `find_package(Zephyr)` 之前把模块加入构建，例如：
 
 ```cmake

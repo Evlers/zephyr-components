@@ -19,6 +19,10 @@ zephyr-components/
 
 ## Integration
 
+The tested baseline is Zephyr v4.5.0. Add this repository as a Zephyr module
+and enable the features you need. File playback requires a PCM streaming codec.
+For rendering alone, disable the file service.
+
 Add the module to the build before `find_package(Zephyr)`, for example:
 
 ```cmake

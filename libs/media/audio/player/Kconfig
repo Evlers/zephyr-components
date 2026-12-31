@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig AUDIO_PLAYER
+	bool "Audio player"
+	depends on AUDIO_READER
+	select PCM_CONVERT
+	help
+	  Render interleaved PCM blocks or run asynchronous file playback.
+
+if AUDIO_PLAYER
+
+menuconfig AUDIO_PLAYER_FILE
+	bool "Asynchronous file playback on a Zephyr audio codec"
+	depends on FILE_SYSTEM && AUDIO_CODEC && MULTITHREADING && NUM_PREEMPT_PRIORITIES > 0
+	default y
+	help
+	  Provide one playback worker, a PCM ring and a codec output backend.
+	  Disable for applications that only use audio_player_render().
+
+if AUDIO_PLAYER_FILE
+
+config AUDIO_PLAYER_SHELL
+	bool "Audio playback shell commands"
+	depends on SHELL
+	help
+	  Register aplay with stop, status and volume subcommands. Leave disabled
+	  for applications using only the C API.
+
+config AUDIO_PLAYER_PATH_MAX
+	int "Path capacity in bytes including the terminator"
+	range 16 1024
+	default 128
+
+config AUDIO_PLAYER_PRIORITY
+	int "Playback thread preemptive priority"
+	range 0 NUM_PREEMPT_PRIORITIES
+	default 0 if NUM_PREEMPT_PRIORITIES <= 5
+	default 5
+	help
+	  Use zero through NUM_PREEMPT_PRIORITIES - 1 for an exact priority.
+	  The upper endpoint selects the lowest application priority.
+
+choice
+	prompt "Codec PCM output"
+	default AUDIO_PLAYER_PCM_S16
+
+config AUDIO_PLAYER_PCM_S16
+	bool "16-bit signed PCM"
+
+config AUDIO_PLAYER_PCM_S24
+	bool "24-bit signed PCM in the upper bits of a 32-bit word"
+
+config AUDIO_PLAYER_PCM_S32
+	bool "32-bit signed PCM"
+
+endchoice
+
+config AUDIO_PLAYER_PCM_BITS
+	int
+	default 24 if AUDIO_PLAYER_PCM_S24
+	default 32 if AUDIO_PLAYER_PCM_S32
+	default 16
+
+config AUDIO_PLAYER_PCM_BIG_ENDIAN
+	bool "Big-endian PCM output"
+	default y if BIG_ENDIAN
+	help
+	  Match the codec buffer layout. This does not affect file decoding.
+
+config AUDIO_PLAYER_BLOCK_BYTES
+	int "Codec block size in bytes (multiple of 32)"
+	range 32 65536
+	default 4096
+
+config AUDIO_PLAYER_CODEC_SLOTS
+	int "Number of writes the codec accepts before a completion"
+	range 1 2
+	default 1
+
+config AUDIO_PLAYER_CODEC_COPIES
+	bool "Codec copies each block before write returns"
+	help
+	  Reuse a block immediately after a successful write. Leave disabled
+	  for codecs that borrow the buffer until their TX completion callback.
+
+config AUDIO_PLAYER_DRAIN_MS
+	int "Additional FIFO drain delay after the last completion (ms)"
+	range 0 1000
+	default 0
+
+config AUDIO_PLAYER_STACK_SIZE
+	int "Playback worker stack size in bytes"
+	range 2048 524288
+	default 65536 if AUDIO_READER_OPUS
+	default 32768 if AUDIO_READER_VORBIS
+	default 8192
+	help
+	  Budget stack for the decoder call chain and largest packets.
+
+config AUDIO_PLAYER_PCM_BLOCKS
+	int "Number of PCM blocks"
+	range 3 128 if !AUDIO_PLAYER_CODEC_COPIES && AUDIO_PLAYER_CODEC_SLOTS = 2
+	range 2 128
+	default 32 if (AUDIO_READER_FLAC || AUDIO_READER_OGG) && !AUDIO_PLAYER_PCM_S16
+	default 16 if AUDIO_READER_FLAC || AUDIO_READER_OGG
+	default 8
+	help
+	  Keep one spare block beyond any outstanding borrowed buffers.
+	  Prefill the queue before starting playback. Larger queues tolerate
+	  longer read or decode delays at the cost of RAM and start latency.
+
+endif # AUDIO_PLAYER_FILE
+
+endif # AUDIO_PLAYER
